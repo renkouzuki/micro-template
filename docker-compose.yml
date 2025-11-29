@@ -1,0 +1,49 @@
+version: '3.9'
+
+networks:
+  micro-net:
+
+volumes:
+  mic1-data:
+  mic2-data:
+  pg-data:
+
+services:
+  mic-1:
+    build: ./mic-1
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./mic-1/.env  
+    depends_on:
+      - mic-2
+      - postgres
+    networks:
+      - micro-net
+    volumes:
+      - mic1-data:/app/data
+
+  mic-2:
+    build: ./mic-2
+    ports:
+      - "4000:4000"
+    env_file:
+      - ./mic-2/.env   
+    networks:
+      - micro-net
+    volumes:
+      - mic2-data:/app/data
+
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: micdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    networks:
+      - micro-net
